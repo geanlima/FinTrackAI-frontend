@@ -1,0 +1,147 @@
+<div class="dashboard">
+  @if (error()) {
+    <mat-card class="error-card">
+      <mat-card-content>
+        <mat-icon color="warn">error_outline</mat-icon>
+        <span>{{ error() }}</span>
+      </mat-card-content>
+    </mat-card>
+  }
+
+  @if (loading()) {
+    <div class="summary summary--skeleton">
+      @for (i of [1, 2, 3]; track i) {
+        <div class="skeleton skeleton-card"></div>
+      }
+    </div>
+    <div class="charts charts--skeleton">
+      <div class="skeleton skeleton-chart"></div>
+      <div class="skeleton skeleton-chart"></div>
+    </div>
+    <div class="skeleton skeleton-table"></div>
+  } @else {
+    <div class="summary">
+      <mat-card class="summary-card summary-card--receita">
+        <mat-card-content>
+          <div class="summary-card__head">
+            <span>Receitas</span>
+            <mat-icon>trending_up</mat-icon>
+          </div>
+          <p class="summary-card__value">{{ formatBRL(resumo()?.totalReceitas ?? 0) }}</p>
+          <span class="summary-card__hint">Fontes ativas (Minha Renda) ou receitas do mês se não houver cadastro</span>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="summary-card summary-card--despesa">
+        <mat-card-content>
+          <div class="summary-card__head">
+            <span>Despesas</span>
+            <mat-icon>trending_down</mat-icon>
+          </div>
+          <p class="summary-card__value">{{ formatBRL(resumo()?.totalDespesas ?? 0) }}</p>
+          <span class="summary-card__hint">Gastos do mês (sem pagamento de fatura)</span>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="summary-card summary-card--saldo">
+        <mat-card-content>
+          <div class="summary-card__head">
+            <span>Saldo</span>
+            <mat-icon>account_balance_wallet</mat-icon>
+          </div>
+          <p class="summary-card__value">{{ formatBRL(resumo()?.saldo ?? 0) }}</p>
+          <span class="summary-card__hint">Receitas − despesas</span>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <div class="charts">
+      <mat-card class="chart-card">
+        <mat-card-header>
+          <mat-card-title>{{ tituloDonut() }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content class="chart-card__body chart-card__body--donut">
+          @if (gastos().length === 0) {
+            <p class="empty-hint">Sem gastos por categoria neste período.</p>
+          } @else {
+            <div class="donut-wrap">
+              <canvas
+                baseChart
+                [type]="donutChartType"
+                [data]="donutChartData"
+                [options]="donutChartOptions"
+              ></canvas>
+            </div>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="chart-card">
+        <mat-card-header>
+          <mat-card-title>Evolução dos últimos 6 meses</mat-card-title>
+        </mat-card-header>
+        <mat-card-content class="chart-card__body">
+          <div class="bar-wrap">
+            <canvas
+              baseChart
+              [type]="barChartType"
+              [data]="barChartData"
+              [options]="barChartOptions"
+            ></canvas>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <mat-card class="table-card">
+      <mat-card-header>
+        <mat-card-title>Contas a pagar pendentes</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        @if (contas().length === 0) {
+          <p class="empty-hint">Nenhuma conta pendente. Ótimo!</p>
+        } @else {
+          <table class="ft-table">
+            <thead>
+              <tr>
+                <th>Descrição</th>
+                <th>Valor</th>
+                <th>Vencimento</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of contasVisiveis(); track c.id) {
+                <tr>
+                  <td>{{ c.descricao || '—' }}</td>
+                  <td>{{ formatBRL(c.valor) }}</td>
+                  <td>{{ formatData(c.dataVencimento) }}</td>
+                  <td>
+                    @switch (statusConta(c)) {
+                      @case ('vencida') {
+                        <span class="badge badge--danger">Vencida</span>
+                      }
+                      @case ('proxima') {
+                        <span class="badge badge--warning">Vence em 7 dias</span>
+                      }
+                      @default {
+                        <span class="badge badge--muted">Em dia</span>
+                      }
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          @if (contas().length > 5) {
+            <div class="table-actions">
+              <button mat-button color="primary" type="button" (click)="toggleContas()">
+                {{ showAllContas() ? 'Mostrar menos' : 'Ver todas' }}
+              </button>
+            </div>
+          }
+        }
+      </mat-card-content>
+    </mat-card>
+  }
+</div>

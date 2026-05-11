@@ -1,0 +1,188 @@
+@use '../../../styles.theme' as t;
+
+.chat-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 1rem 1rem;
+  box-sizing: border-box;
+}
+
+.chat-toolbar {
+  background: transparent !important;
+  color: t.$text !important;
+  padding: 0.75rem 0 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.chat-toolbar__title {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.chat-body {
+  flex: 1;
+  overflow: auto;
+  padding: 1rem 0;
+}
+
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.row {
+  display: flex;
+  justify-content: flex-start;
+
+  &--user {
+    justify-content: flex-end;
+  }
+}
+
+.bubble {
+  max-width: min(100%, 640px);
+  padding: 0.75rem 1rem;
+  border-radius: 14px;
+  background: t.$surface;
+  color: t.$text;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+
+  &--user {
+    background: t.$primary;
+    border-color: rgba(255, 255, 255, 0.12);
+    color: #fff;
+  }
+
+  &--assistant {
+    background: t.$surface;
+  }
+
+  &--streaming .bubble__content::after {
+    content: '';
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    vertical-align: text-bottom;
+    margin-left: 3px;
+    background: t.$secondary;
+    animation: blink 1s step-end infinite;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.bubble__label {
+  display: block;
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: t.$text-muted;
+  margin-bottom: 0.375rem;
+}
+
+.bubble--user .bubble__label {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.bubble__content {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  word-break: break-word;
+
+  &--plain {
+    white-space: pre-wrap;
+  }
+}
+
+:host ::ng-deep .bubble__content ul {
+  margin: 0.5rem 0;
+  padding-left: 1.25rem;
+}
+
+:host ::ng-deep .bubble__content p {
+  margin: 0.35rem 0;
+}
+
+:host ::ng-deep .bubble__content p:first-child {
+  margin-top: 0;
+}
+
+:host ::ng-deep .bubble__content p:last-child {
+  margin-bottom: 0;
+}
+
+.bottom-anchor {
+  height: 1px;
+}
+
+.composer {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  padding-top: 0.75rem;
+  background: linear-gradient(180deg, transparent, t.$background 12%);
+}
+
+.sugestoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.chip {
+  font-size: 0.8125rem !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  color: t.$text-muted !important;
+}
+
+.composer__row {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.composer__field {
+  flex: 1;
+}
+
+.send-btn {
+  flex-shrink: 0;
+  margin-bottom: 0.25rem;
+}
+
+.composer__hint {
+  margin: 0.5rem 0 0;
+  font-size: 0.75rem;
+  color: t.$text-muted;
+
+  kbd {
+    font-size: 0.6875rem;
+    padding: 0.1rem 0.35rem;
+    border-radius: 4px;
+    background: t.$surface;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+}
+
+@media (max-width: 599px) {
+  .chat-toolbar button mat-icon {
+    margin-right: 0;
+  }
+
+  .chat-toolbar button span:not(.mat-mdc-button-touch-target) {
+    display: none;
+  }
+}

@@ -1,0 +1,33 @@
+<div class="brand">
+  <span class="brand__emoji" aria-hidden="true">💰</span>
+  <div class="brand__text">
+    <span class="brand__title">FinTrack AI</span>
+    <span class="brand__sub">Assistente financeiro</span>
+  </div>
+</div>
+
+<mat-nav-list>
+  <a
+    mat-list-item
+    routerLink="/dashboard"
+    routerLinkActive="active"
+    [routerLinkActiveOptions]="{ exact: true }"
+    (click)="navigate()"
+  >
+    <mat-icon matListItemIcon>bar_chart</mat-icon>
+    <span matListItemTitle>Dashboard</span>
+  </a>
+  <a mat-list-item routerLink="/chat" routerLinkActive="active" (click)="navigate()">
+    <mat-icon matListItemIcon>chat</mat-icon>
+    <span matListItemTitle>Chat IA</span>
+  </a>
+  <a mat-list-item routerLink="/manutencao" routerLinkActive="active" (click)="navigate()">
+    <mat-icon matListItemIcon>build</mat-icon>
+    <span matListItemTitle>Manutenção</span>
+  </a>
+</mat-nav-list>
+
+<div class="period-hint">
+  <mat-icon>calendar_month</mat-icon>
+  <span>{{ period.labelMesAno() }}</span>
+</div>

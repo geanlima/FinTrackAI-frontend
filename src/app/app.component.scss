@@ -1,0 +1,39 @@
+@use '../styles.theme' as t;
+
+:host {
+  display: block;
+  height: 100vh;
+  background: t.$background;
+  color: t.$text;
+}
+
+.shell {
+  height: 100%;
+  background: t.$background;
+}
+
+.shell__nav {
+  width: 240px;
+  border: none;
+  background: t.$surface2;
+}
+
+.shell__main {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background: t.$background;
+}
+
+.shell__outlet {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 959px) {
+  .shell__nav {
+    width: 260px;
+  }
+}

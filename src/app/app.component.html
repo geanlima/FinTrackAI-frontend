@@ -1,0 +1,17 @@
+<mat-sidenav-container class="shell">
+  <mat-sidenav
+    [mode]="isHandset() ? 'over' : 'side'"
+    [opened]="sidenavOpened()"
+    [fixedInViewport]="isHandset()"
+    class="shell__nav"
+  >
+    <app-sidebar (closeMobile)="closeSidenavMobile()" />
+  </mat-sidenav>
+
+  <mat-sidenav-content class="shell__main">
+    <app-header (menuClick)="toggleSidenav()" />
+    <main class="shell__outlet">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

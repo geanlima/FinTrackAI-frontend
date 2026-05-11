@@ -1,0 +1,62 @@
+@use '@angular/material' as mat;
+@use './styles.theme' as ft;
+
+@include mat.core();
+
+:root {
+  --ft-primary: #{ft.$primary};
+  --ft-secondary: #{ft.$secondary};
+  --ft-background: #{ft.$background};
+  --ft-surface: #{ft.$surface};
+  --ft-surface2: #{ft.$surface2};
+  --ft-text: #{ft.$text};
+  --ft-text-muted: #{ft.$text-muted};
+  --ft-success: #{ft.$success};
+  --ft-danger: #{ft.$danger};
+  --ft-warning: #{ft.$warning};
+}
+
+html {
+  color-scheme: dark;
+  @include mat.theme(
+    (
+      color: (
+        theme-type: dark,
+        primary: mat.$violet-palette,
+        tertiary: mat.$cyan-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: ft.$background;
+  color: ft.$text;
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+}
+
+/* Form fields escuros alinhados ao layout */
+.mat-mdc-form-field {
+  --mdc-outlined-text-field-outline-color: rgba(255, 255, 255, 0.2);
+  --mdc-outlined-text-field-focus-outline-color: #{ft.$primary};
+  --mat-form-field-outlined-label-text-color: #{ft.$text-muted};
+  --mat-form-field-outlined-input-text-color: #{ft.$text};
+  --mdc-outlined-text-field-input-text-color: #{ft.$text};
+  --mdc-outlined-text-field-caret-color: #{ft.$primary};
+}
+
+.mat-mdc-form-field .mat-mdc-input-element {
+  color: #{ft.$text};
+}
+
+.mat-mdc-select-panel {
+  background: ft.$surface !important;
+}

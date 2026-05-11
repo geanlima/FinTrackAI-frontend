@@ -1,0 +1,55 @@
+@use '../../../../styles.theme' as t;
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: t.$surface !important;
+  color: t.$text !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  min-height: 64px;
+  padding: 0 0.75rem;
+  gap: 0.5rem;
+}
+
+.menu-btn {
+  color: t.$text;
+}
+
+.toolbar__title {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.period-selects {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.field-mes,
+.field-ano {
+  width: 140px;
+}
+
+.field-ano {
+  width: 100px;
+}
+
+@media (max-width: 599px) {
+  .toolbar__title {
+    display: none;
+  }
+
+  .field-mes {
+    width: 118px;
+  }
+
+  .field-ano {
+    width: 88px;
+  }
+}

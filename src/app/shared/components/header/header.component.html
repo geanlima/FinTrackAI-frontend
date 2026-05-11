@@ -1,0 +1,30 @@
+<mat-toolbar color="primary" class="toolbar">
+  @if (isHandset()) {
+    <button type="button" mat-icon-button class="menu-btn" aria-label="Menu" (click)="menuClick.emit()">
+      <mat-icon>menu</mat-icon>
+    </button>
+  }
+
+  <span class="toolbar__title">FinTrack AI</span>
+  <span class="spacer"></span>
+
+  <div class="period-selects">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="field-mes">
+      <mat-label>Mês</mat-label>
+      <mat-select [value]="period.mes()" (selectionChange)="onMesChange($event)">
+        @for (m of meses; track m) {
+          <mat-option [value]="m">{{ nomeMes(m) | titlecase }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="field-ano">
+      <mat-label>Ano</mat-label>
+      <mat-select [value]="period.ano()" (selectionChange)="onAnoChange($event)">
+        @for (a of anos; track a) {
+          <mat-option [value]="a">{{ a }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+</mat-toolbar>

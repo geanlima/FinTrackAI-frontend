@@ -1,0 +1,217 @@
+@use '../../../styles.theme' as t;
+
+.dashboard {
+  padding: 1.25rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.error-card mat-card-content {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: t.$danger;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+@media (max-width: 959px) {
+  .summary {
+    grid-template-columns: 1fr;
+  }
+}
+
+.summary-card {
+  background: t.$surface !important;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px !important;
+  color: t.$text;
+
+  mat-card-content {
+    padding: 1.25rem !important;
+  }
+}
+
+.summary-card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.875rem;
+  color: t.$text-muted;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.summary-card__value {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.summary-card__hint {
+  font-size: 0.8125rem;
+  color: t.$text-muted;
+}
+
+.summary-card--receita {
+  border-left: 4px solid t.$success;
+
+  mat-icon {
+    color: t.$success;
+  }
+}
+
+.summary-card--despesa {
+  border-left: 4px solid t.$danger;
+
+  mat-icon {
+    color: t.$danger;
+  }
+}
+
+.summary-card--saldo {
+  border-left: 4px solid t.$primary;
+
+  mat-icon {
+    color: t.$primary;
+  }
+}
+
+.charts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+@media (max-width: 959px) {
+  .charts {
+    grid-template-columns: 1fr;
+  }
+}
+
+.chart-card {
+  background: t.$surface !important;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px !important;
+  color: t.$text;
+
+  mat-card-title {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+}
+
+.chart-card__body {
+  min-height: 320px;
+}
+
+.chart-card__body--donut {
+  display: flex;
+  align-items: center;
+}
+
+.donut-wrap,
+.bar-wrap {
+  width: 100%;
+  height: 300px;
+  position: relative;
+}
+
+.table-card {
+  background: t.$surface !important;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px !important;
+  color: t.$text;
+}
+
+.ft-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+
+  th,
+  td {
+    text-align: left;
+    padding: 0.75rem 0.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  th {
+    color: t.$text-muted;
+    font-weight: 500;
+    font-size: 0.8125rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.25rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.badge--danger {
+  background: rgba(244, 67, 54, 0.2);
+  color: #ff8a80;
+}
+
+.badge--warning {
+  background: rgba(255, 152, 0, 0.2);
+  color: #ffcc80;
+}
+
+.badge--muted {
+  background: rgba(255, 255, 255, 0.08);
+  color: t.$text-muted;
+}
+
+.table-actions {
+  margin-top: 0.75rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.empty-hint {
+  color: t.$text-muted;
+  margin: 0;
+  padding: 1rem 0;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton {
+  border-radius: 12px;
+  background: linear-gradient(90deg, #1a1a2e 0%, #252540 50%, #1a1a2e 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s ease-in-out infinite;
+}
+
+.summary--skeleton .skeleton-card {
+  height: 120px;
+}
+
+.charts--skeleton .skeleton-chart {
+  height: 340px;
+}
+
+.skeleton-table {
+  height: 200px;
+}

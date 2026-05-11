@@ -1,0 +1,384 @@
+<div class="page">
+  <h1 class="page__title">Manutenção — Integração de Dados</h1>
+
+  <mat-card class="card card--status">
+    <mat-card-header>
+      <mat-card-title>Status do banco</mat-card-title>
+      <span class="spacer"></span>
+      <button
+        mat-stroked-button
+        type="button"
+        [disabled]="statusLoading() || integrando()"
+        (click)="carregarStatus()"
+      >
+        <mat-icon>refresh</mat-icon>
+        Atualizar
+      </button>
+    </mat-card-header>
+    <mat-card-content>
+      @if (statusLoading()) {
+        <div class="skeleton-grid">
+          <div class="skeleton skeleton-line"></div>
+          <div class="skeleton skeleton-line skeleton-line--short"></div>
+        </div>
+      } @else if (statusError()) {
+        <p class="text-muted">{{ statusError() }}</p>
+      } @else {
+        <div class="status-grid">
+          <div class="stat">
+            <span class="stat__label">Lançamentos</span>
+            <span class="stat__value">{{ statusBanco()?.totalLancamentos ?? '—' }}</span>
+          </div>
+          <div class="stat">
+            <span class="stat__label">Categorias</span>
+            <span class="stat__value">{{ statusBanco()?.totalCategorias ?? '—' }}</span>
+          </div>
+          <div class="stat stat--wide">
+            <span class="stat__label">Último lançamento</span>
+            <span class="stat__value">{{ formatarDataStatus(statusBanco()?.dataUltimoLancamento) }}</span>
+          </div>
+          <div class="stat stat--wide">
+            <span class="stat__label">Última importação</span>
+            <span class="stat__value">{{
+              statusBanco()?.ultimaImportacao
+                ? formatarDataStatus(statusBanco()!.ultimaImportacao)
+                : 'Nunca importado'
+            }}</span>
+          </div>
+        </div>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card class="card card--anthropic">
+    <mat-card-header>
+      <mat-card-title>Chave Anthropic (Chat IA)</mat-card-title>
+      <span class="spacer"></span>
+      <button
+        mat-stroked-button
+        type="button"
+        [disabled]="anthropicKeySalvando() || integrando()"
+        (click)="carregarAnthropicKeyStatus()"
+      >
+        <mat-icon>refresh</mat-icon>
+        Status
+      </button>
+    </mat-card-header>
+    <mat-card-content>
+      @if (anthropicKeyStatus(); as ak) {
+        <p class="anthropic-status">
+          @if (ak.configurada) {
+            <mat-icon class="anthropic-status__ok">check_circle</mat-icon>
+            <span>Chave ativa — origem: <strong>{{ textoOrigemChave(ak.origem) }}</strong></span>
+          } @else {
+            <mat-icon class="anthropic-status__warn">warning</mat-icon>
+            <span>Nenhuma chave encontrada. Informe abaixo ou use <code>ANTHROPIC_API_KEY</code> no servidor.</span>
+          }
+        </p>
+      } @else {
+        <p class="text-muted">Não foi possível ler o status da chave.</p>
+      }
+
+      <div class="path-row path-row--stack">
+        <mat-form-field appearance="outline" class="path-row__field" subscriptSizing="dynamic">
+          <mat-label>API key (sk-ant-…)</mat-label>
+          <input
+            matInput
+            type="password"
+            autocomplete="off"
+            [value]="anthropicKeyInput()"
+            (input)="onAnthropicKeyInput($event)"
+            placeholder="Cole a chave e clique em Salvar"
+            [disabled]="anthropicKeySalvando() || integrando()"
+          />
+          <mat-hint class="field-hint">
+            Fica só na <strong>memória do processo</strong> até reiniciar a API/container. Substitui temporariamente
+            <code>.env</code> / Docker. Não é gravada em disco.
+          </mat-hint>
+        </mat-form-field>
+      </div>
+
+      <div class="actions actions--anthropic">
+        <button
+          mat-flat-button
+          color="primary"
+          type="button"
+          [disabled]="anthropicKeySalvando() || integrando() || !anthropicKeyInput().trim()"
+          (click)="salvarAnthropicKey()"
+        >
+          @if (anthropicKeySalvando()) {
+            <mat-icon class="spin">hourglass_empty</mat-icon>
+          }
+          Salvar na memória
+        </button>
+        <button
+          mat-stroked-button
+          type="button"
+          color="warn"
+          [disabled]="anthropicKeySalvando() || integrando() || anthropicKeyStatus()?.origem !== 'memoria'"
+          (click)="limparAnthropicKeyMemoria()"
+        >
+          Remover da memória
+        </button>
+      </div>
+
+      @if (anthropicKeyMsg(); as m) {
+        <p class="anthropic-msg">{{ m }}</p>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card class="card">
+    <mat-card-header>
+      <mat-card-title>Conexão SQLite</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="path-row">
+        <mat-form-field appearance="outline" class="path-row__field" subscriptSizing="dynamic">
+          <mat-label>Caminho do SQLite no servidor</mat-label>
+          <input
+            matInput
+            [value]="caminhoSqlite()"
+            (input)="onCaminhoSqliteInput($event)"
+            placeholder="Preenchido após importar ou digite um caminho absoluto"
+            [disabled]="integrando() || enviandoArquivo()"
+          />
+          <mat-hint class="field-hint">
+            <strong>Importar arquivo</strong> envia o <code>.db</code> para a API e preenche o caminho interno usado em
+            teste e integração. Para uso só no servidor (sem upload), digite caminho absoluto; nomes relativos usam
+            <code>Manutencao:DiretorioSqlitePadrao</code> no <code>appsettings</code> (em Development:
+            <code>Documentos\Banco</code>).
+          </mat-hint>
+        </mat-form-field>
+        <button
+          mat-stroked-button
+          type="button"
+          class="path-row__btn"
+          [disabled]="integrando() || enviandoArquivo()"
+          (click)="sqliteFileInput.click()"
+        >
+          @if (enviandoArquivo()) {
+            <mat-icon class="spin">hourglass_empty</mat-icon>
+          } @else {
+            <mat-icon>cloud_upload</mat-icon>
+          }
+          Importar arquivo
+        </button>
+        <input
+          #sqliteFileInput
+          type="file"
+          class="path-row__file"
+          accept=".db,.sqlite,application/octet-stream"
+          (change)="onSqliteFilePicked($event)"
+        />
+      </div>
+      <div class="actions">
+        <button
+          mat-flat-button
+          color="primary"
+          type="button"
+          [disabled]="!podeTestarSqlite() || integrando()"
+          (click)="testarSqlite()"
+        >
+          @if (testando() === 'sqlite') {
+            <mat-icon class="spin">hourglass_empty</mat-icon>
+          }
+          Testar conexão
+        </button>
+      </div>
+      @if (nomeArquivoLocal(); as nomeLoc) {
+        <p class="text-muted file-meta">Arquivo local: <code>{{ nomeLoc }}</code></p>
+      }
+      @if (statusSqlite(); as st) {
+        <p class="conn-msg" [class.conn-msg--ok]="st.conectado" [class.conn-msg--err]="!st.conectado">
+          {{ textoSqlite() }}
+        </p>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card class="card">
+    <mat-card-header>
+      <mat-card-title>Conexão PostgreSQL</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="actions">
+        <button
+          mat-flat-button
+          color="primary"
+          type="button"
+          [disabled]="!podeTestarPostgres() || integrando()"
+          (click)="testarPostgres()"
+        >
+          @if (testando() === 'postgres') {
+            <mat-icon class="spin">hourglass_empty</mat-icon>
+          }
+          Testar conexão
+        </button>
+      </div>
+      @if (statusPostgres(); as st) {
+        <p class="conn-msg" [class.conn-msg--ok]="st.conectado" [class.conn-msg--err]="!st.conectado">
+          {{ textoPostgres() }}
+        </p>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card class="card">
+    <mat-card-header>
+      <mat-card-title>Integração</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="alert-danger alert-danger--compact">
+        <mat-icon>warning</mat-icon>
+        <span>Substitui <strong>TODOS</strong> os dados do PostgreSQL pelos dados do SQLite informado acima.</span>
+      </div>
+      <div class="actions">
+        <button
+          mat-flat-button
+          color="primary"
+          type="button"
+          [disabled]="!podeIntegrar()"
+          (click)="confirmarEExecutar()"
+        >
+          <mat-icon>play_arrow</mat-icon>
+          Executar integração
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card class="card card--console">
+    <mat-card-header class="console-header">
+      <mat-card-title>Console de logs</mat-card-title>
+      <span class="spacer"></span>
+      <button mat-button type="button" [disabled]="integrando()" (click)="limparConsole()">Limpar</button>
+      <mat-slide-toggle [checked]="autoScroll()" (change)="setAutoScroll($event.checked)">
+        Auto-scroll
+      </mat-slide-toggle>
+    </mat-card-header>
+    <mat-card-content class="console-wrap">
+      <div
+        #logConsole
+        class="console"
+        (scroll)="onConsoleScroll()"
+      >
+        @if (logs().length === 0) {
+          <p class="console__empty">Os eventos da integração aparecerão aqui em tempo real.</p>
+        }
+        @for (ev of logs(); track $index) {
+          <div class="log-line" [class]="classeNivel(ev.nivel)">
+            <span class="log-line__time">[{{ horaLog(ev.timestamp) }}]</span>
+            <span class="log-line__icon">{{ iconeNivel(ev.nivel) }}</span>
+            <span class="log-line__msg">{{ ev.mensagem }}</span>
+            @if (linhaLogExtra(ev)) {
+              <span class="log-line__meta">{{ linhaLogExtra(ev) }}</span>
+            }
+          </div>
+        }
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  @if (resultado(); as r) {
+    @if (resultadoSucessoPuro()) {
+      <mat-card class="card card--ok">
+        <mat-card-header>
+          <mat-card-title class="card-title-row">
+            <mat-icon class="title-icon title-icon--ok">check_circle</mat-icon>
+            Integração concluída
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <p class="resumo-ok">
+            <strong>{{ formatarInteiro(r.totalRegistros) }}</strong> registros em
+            <strong>{{ formatarDecimal(r.tempoSegundos) }}</strong> s
+          </p>
+          @if (registrosPorTabelaLista().length) {
+            <table class="res-table">
+              <thead>
+                <tr>
+                  <th>Tabela</th>
+                  <th class="res-table__num">Registros</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of registrosPorTabelaLista(); track row.key) {
+                  <tr>
+                    <td>{{ row.key }}</td>
+                    <td class="res-table__num">{{ formatarInteiro(row.value) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+          <div class="actions actions--footer">
+            <button mat-stroked-button type="button" color="primary" routerLink="/dashboard">
+              Ir para o dashboard
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    } @else if (resultadoComErros()) {
+      <mat-card class="card card--warn">
+        <mat-card-header>
+          <mat-card-title class="card-title-row">
+            <mat-icon class="title-icon title-icon--warn">warning</mat-icon>
+            Concluído com erros
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <p>{{ formatarInteiro(r.totalRegistros) }} registros importados.</p>
+          <p class="text-muted">{{ r.erros?.length ?? 0 }} problema(s) em tabelas:</p>
+          <ul class="erros-list">
+            @for (er of r.erros ?? []; track $index) {
+              <li>{{ er }}</li>
+            }
+          </ul>
+          @if (registrosPorTabelaLista().length) {
+            <table class="res-table">
+              <thead>
+                <tr>
+                  <th>Tabela</th>
+                  <th class="res-table__num">Registros</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of registrosPorTabelaLista(); track row.key) {
+                  <tr>
+                    <td>{{ row.key }}</td>
+                    <td class="res-table__num">{{ formatarInteiro(row.value) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+          <div class="actions actions--footer">
+            <button mat-stroked-button type="button" color="primary" routerLink="/dashboard">
+              Ir para o dashboard
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    } @else if (resultadoFalha()) {
+      <mat-card class="card card--err">
+        <mat-card-header>
+          <mat-card-title class="card-title-row">
+            <mat-icon class="title-icon title-icon--err">error</mat-icon>
+            Integração falhou
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <p class="erro-msg">{{ r.mensagem || 'A integração não foi concluída com sucesso.' }}</p>
+          @if (r.erros?.length) {
+            <ul class="erros-list">
+              @for (er of r.erros; track $index) {
+                <li>{{ er }}</li>
+              }
+            </ul>
+          }
+        </mat-card-content>
+      </mat-card>
+    }
+  }
+</div>
